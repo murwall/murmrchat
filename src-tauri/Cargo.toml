@@ -1,6 +1,6 @@
 [package]
 name = "murmrchat"
-version = "0.1.0"
+version = "0.3.0"
 description = "Mattermost-style desktop client for Matrix"
 authors = ["Marcus Murwall <forge@murwall.se>"]
 license = "Apache-2.0"

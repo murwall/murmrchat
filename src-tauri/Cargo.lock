@@ -2280,7 +2280,7 @@ dependencies = [
 
 [[package]]
 name = "murmrchat"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "keyring",
  "objc2-foundation",
