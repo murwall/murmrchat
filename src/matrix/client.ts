@@ -1,4 +1,5 @@
 import { ClientEvent, createClient, IndexedDBStore, SyncState } from "matrix-js-sdk";
+import { trackPendingMessages } from "./pending";
 import type { MatrixClient } from "matrix-js-sdk";
 import { decodeRecoveryKey, deriveRecoveryKeyFromPassphrase } from "matrix-js-sdk/lib/crypto-api";
 import type { SecretStorageKeyDescription } from "matrix-js-sdk/lib/secret-storage";
@@ -90,6 +91,8 @@ export async function startMatrixClient(session: StoredSession): Promise<MatrixC
       },
     },
   });
+
+  trackPendingMessages(client);
 
   await client.initRustCrypto({
     cryptoDatabasePrefix: names.crypto,

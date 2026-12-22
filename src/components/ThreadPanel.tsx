@@ -10,6 +10,7 @@ import { CloseIcon } from "./icons";
 import { Message } from "./Message";
 import { MessageList } from "./MessageList";
 import { BrokenMessage, ErrorBoundary } from "./ErrorBoundary";
+import { pendingThreadReplies } from "../matrix/pending";
 import { lastThreadEvent } from "../matrix/rooms";
 
 interface ThreadProps {
@@ -49,7 +50,7 @@ export function ThreadPanel({ room, rootId, onClose }: ThreadProps) {
     return client.paginateEventTimeline(tl, { backwards: true, limit: 30 });
   }, [client, thread]);
 
-  const replies = (thread?.events ?? []).filter((e) => e.getId() !== rootId);
+  const replies = thread ? [...thread.events.filter((e) => e.getId() !== rootId), ...pendingThreadReplies(room, thread)] : [];
 
   return (
     <aside className="right-panel drop-zone" {...drop.props}>

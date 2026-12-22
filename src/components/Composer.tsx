@@ -100,6 +100,9 @@ export function Composer({ room, threadId, placeholder, autoFocus }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const typingTimer = useRef<number | null>(null);
+  // What the composer shows now, for sends that finish after switching conversation or starting an edit.
+  const current = useRef({ draftKey, editing });
+  current.current = { draftKey, editing };
 
   useEffect(() => {
     setText(drafts.get(draftKey) ?? "");
@@ -174,6 +177,14 @@ export function Composer({ room, threadId, placeholder, autoFocus }: Props) {
     if (!editing) drafts.set(draftKey, v);
     updateSuggestions(v);
     signalTyping(v);
+  };
+
+  /** Give back the text of a message that couldn't be sent, keeping anything typed since. */
+  const restoreDraft = (body: string) => {
+    const typed = drafts.get(draftKey);
+    const next = typed ? `${body}\n${typed}` : body;
+    drafts.set(draftKey, next);
+    if (current.current.draftKey === draftKey && !current.current.editing) setText(next);
   };
 
   const signalTyping = (v: string) => {
@@ -303,7 +314,7 @@ export function Composer({ room, threadId, placeholder, autoFocus }: Props) {
       await client.sendMessage(room.roomId, threadId ?? null, content as never);
     } catch (e) {
       setError(`Failed to send: ${(e as Error).message}`);
-      update(body);
+      restoreDraft(body);
     }
   };
 

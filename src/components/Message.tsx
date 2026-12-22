@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { EventType, MsgType, RelationType } from "matrix-js-sdk";
+import { EventStatus, EventType, MsgType, RelationType } from "matrix-js-sdk";
 import type { MatrixEvent, Room } from "matrix-js-sdk";
 import { useClient, useNav } from "../matrix/hooks";
 import { DOWNLOAD_TYPE, useMediaUrl, type EncryptedFile } from "../matrix/media";
@@ -52,6 +52,8 @@ export function Message({ ev, room, continuation, inThread, onOpenThread, highli
   const senderId = ev.getSender() ?? "";
   const thread = !inThread && ev.isThreadRoot ? room.getThread(ev.getId()!) : null;
   const pending = ev.status !== null;
+  // Sent, but not synced back yet: looks normal, though actions have to wait for the sync.
+  const sending = pending && ev.status !== EventStatus.SENT;
   const mine = senderId === client.getUserId();
   const mentionsMe = !mine && !!client.getPushActionsForEvent(ev)?.tweaks?.highlight;
   const editable =
@@ -93,7 +95,7 @@ export function Message({ ev, room, continuation, inThread, onOpenThread, highli
   };
 
   return (
-    <div data-event-id={ev.getId()} className={`post ${continuation ? "continuation" : ""} ${pending ? "pending" : ""} ${highlight || mentionsMe ? "highlight" : ""} ${mine ? "mine" : ""}`}>
+    <div data-event-id={ev.getId()} className={`post ${continuation ? "continuation" : ""} ${sending ? "pending" : ""} ${highlight || mentionsMe ? "highlight" : ""} ${mine ? "mine" : ""}`}>
       <div className="post-gutter">
         {continuation ? (
           <>

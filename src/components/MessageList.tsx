@@ -85,7 +85,8 @@ export function MessageList({ room, events, inThread, onOpenThread, loadMore, he
       ts - prev.getTs() < GROUP_WINDOW_MS &&
       !(prev.isThreadRoot && !inThread);
     rows.push(
-      <ErrorBoundary key={ev.getId() ?? ev.getTxnId()} fallback={() => <BrokenMessage />}>
+      // The transaction id stays the same when a message we send gets its real event id.
+      <ErrorBoundary key={ev.getTxnId() ?? ev.getId()} fallback={() => <BrokenMessage />}>
         <Message
           ev={ev}
           room={room}
