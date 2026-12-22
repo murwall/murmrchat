@@ -1,32 +1,9 @@
 import { useEffect, useState } from "react";
-import { NotificationCountType } from "matrix-js-sdk";
-import type { MatrixClient, Room, Thread } from "matrix-js-sdk";
 import { useClient, useClientTick } from "../matrix/hooks";
-import { joinedRooms } from "../matrix/rooms";
+import { followedThreads, joinedRooms, threadUnread } from "../matrix/rooms";
 import { formatDateSeparator, formatTime, stripReplyFallback } from "../util/format";
 import { Avatar } from "./Avatar";
 import { ThreadIcon } from "./icons";
-
-/** Threads I started or replied to, across every channel. */
-export function followedThreads(client: MatrixClient): { room: Room; thread: Thread }[] {
-  const me = client.getUserId();
-  const out: { room: Room; thread: Thread }[] = [];
-  for (const room of joinedRooms(client)) {
-    if (room.isSpaceRoom()) continue;
-    for (const thread of room.getThreads()) {
-      if (thread.hasCurrentUserParticipated || thread.rootEvent?.getSender() === me) out.push({ room, thread });
-    }
-  }
-  const last = (t: Thread) => t.replyToEvent?.getTs() ?? t.rootEvent?.getTs() ?? 0;
-  return out.sort((a, b) => last(b.thread) - last(a.thread));
-}
-
-export function threadUnread(room: Room, thread: Thread) {
-  return {
-    unread: room.getThreadUnreadNotificationCount(thread.id, NotificationCountType.Total) > 0,
-    mentions: room.getThreadUnreadNotificationCount(thread.id, NotificationCountType.Highlight),
-  };
-}
 
 let fetchedOnce = false;
 

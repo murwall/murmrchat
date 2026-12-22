@@ -12,9 +12,8 @@ import {
 } from "../matrix/categories";
 import { useClient, useClientTick } from "../matrix/hooks";
 import { getRoomNotifLevel, setRoomNotifLevel } from "../matrix/notifSettings";
-import { dmPartner, dmRoomIds, HOME_TEAM, invitedRooms, markRoomRead, sidebarRooms, unreadInfo } from "../matrix/rooms";
+import { dmPartner, dmRoomIds, followedThreads, HOME_TEAM, invitedRooms, markRoomRead, sidebarRooms, threadUnread, unreadInfo } from "../matrix/rooms";
 import { Avatar } from "./Avatar";
-import { followedThreads, threadUnread } from "./GlobalThreads";
 import { BellOffIcon, HashIcon, LockIcon, ThreadIcon } from "./icons";
 import { requestEncryptionSettings } from "./EncryptionSettings";
 import { AvatarWithStatus, MyStatusMenu, StatusEmoji } from "./StatusUI";

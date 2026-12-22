@@ -4,7 +4,7 @@ import type { MatrixClient, MatrixEvent } from "matrix-js-sdk";
 import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
-import { dmRoomIds, joinedRooms, unreadInfo } from "./rooms";
+import { dmRoomIds, followedThreads, joinedRooms, threadUnread, unreadInfo } from "./rooms";
 import { isMuted } from "./notifSettings";
 import { stripReplyFallback } from "../util/format";
 import { isDndActive } from "./status";
@@ -99,28 +99,30 @@ export function useNotifications(client: MatrixClient, currentRoomId: string | n
 
   // Dock badge, like Mattermost:
   //   red number = unread DM messages + mentions (incl. in threads), muted rooms excluded
-  //   red dot    = no mentions, but some (unmuted) channel has unread messages
+  //   red dot    = no mentions, but some (unmuted) channel or followed thread has unread messages
   //   nothing    = all caught up
   const lastBadge = useRef<string | null>(null);
   useEffect(() => {
     if (!inTauri()) return;
     const dms = dmRoomIds(client);
     let count = 0;
-    let unreadChannels = false;
+    let hasUnread = false;
     for (const r of joinedRooms(client)) {
       if (r.isSpaceRoom() || isMuted(r)) continue;
       if (dms.has(r.roomId)) {
         count += r.getUnreadNotificationCount(NotificationCountType.Total);
       } else {
         count += r.getUnreadNotificationCount(NotificationCountType.Highlight);
-        if (unreadInfo(r).unread) unreadChannels = true;
+        if (unreadInfo(r).unread) hasUnread = true;
       }
     }
-    const badge = count > 0 ? String(count) : unreadChannels ? "•" : "";
+    // Thread replies don't mark their channel unread, so check followed threads separately.
+    hasUnread ||= followedThreads(client).some(({ room, thread }) => !isMuted(room) && threadUnread(room, thread).unread);
+    const badge = count > 0 ? String(count) : hasUnread ? "•" : "";
     if (badge === lastBadge.current) return;
     lastBadge.current = badge;
     // Native side shows this per platform: Dock badge (macOS), taskbar overlay + tray (Windows),
     // launcher badge + tray (Linux).
-    void invoke("set_unread", { count, unread: unreadChannels }).catch(() => {});
+    void invoke("set_unread", { count, unread: hasUnread }).catch(() => {});
   }, [client, tick]);
 }

@@ -1,7 +1,7 @@
 import { EventType, KnownMembership, NotificationCountType, RelationType } from "matrix-js-sdk";
 import { getCategories, type Category } from "./categories";
 import { isMuted } from "./notifSettings";
-import type { MatrixClient, Room } from "matrix-js-sdk";
+import type { MatrixClient, Room, Thread } from "matrix-js-sdk";
 
 /** "Home" = rooms that don't belong to any joined space. */
 export const HOME_TEAM = "home";
@@ -149,6 +149,27 @@ function hasUnseenMessages(room: Room): boolean {
     return !room.hasUserReadEvent(me, id);
   }
   return false;
+}
+
+/** Threads I started or replied to, across every channel. */
+export function followedThreads(client: MatrixClient): { room: Room; thread: Thread }[] {
+  const me = client.getUserId();
+  const out: { room: Room; thread: Thread }[] = [];
+  for (const room of joinedRooms(client)) {
+    if (room.isSpaceRoom()) continue;
+    for (const thread of room.getThreads()) {
+      if (thread.hasCurrentUserParticipated || thread.rootEvent?.getSender() === me) out.push({ room, thread });
+    }
+  }
+  const last = (t: Thread) => t.replyToEvent?.getTs() ?? t.rootEvent?.getTs() ?? 0;
+  return out.sort((a, b) => last(b.thread) - last(a.thread));
+}
+
+export function threadUnread(room: Room, thread: Thread) {
+  return {
+    unread: room.getThreadUnreadNotificationCount(thread.id, NotificationCountType.Total) > 0,
+    mentions: room.getThreadUnreadNotificationCount(thread.id, NotificationCountType.Highlight),
+  };
 }
 
 /** Mark the channel and all of its threads as read. */
