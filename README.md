@@ -32,6 +32,8 @@ If you like how Mattermost works but your team is on Matrix, MurmrChat aims to f
   (all / mentions / mute). Unread state shows in the Dock (macOS), on the taskbar and in the tray
   (Windows), or in the tray and launcher (Linux).
 - **Quick switcher** (⌘K / Ctrl+K) to jump to any channel, DM or person.
+- **In-app updates.** MurmrChat checks GitHub for a new release at startup and every six hours, and
+  updates with one click. You can also use **Check for updates…** in the menu under your name.
 - **Keeps running when closed**, so you keep getting notifications.
 
 ## Install
@@ -88,10 +90,22 @@ stderr, so start the binary from a terminal to see them:
 
 ### Releasing
 
+One-time setup for in-app updates, which must be signed:
+
+1. Run `npm run tauri signer generate -- -w ~/.tauri/murmrchat.key` and choose a password. Back up the key
+   and password: without them, installed apps can't be updated any more.
+2. Put the contents of `~/.tauri/murmrchat.key.pub` in `plugins.updater.pubkey` in
+   `src-tauri/tauri.conf.json`.
+3. Add the repository secrets `TAURI_SIGNING_PRIVATE_KEY` (contents of `~/.tauri/murmrchat.key`) and
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` on GitHub.
+
+For each release:
+
 1. Bump `version` in `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `package.json`.
 2. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
 3. The **Release** workflow builds macOS, Windows and Linux installers and attaches them to a **draft**
-   release. Review it on GitHub and click **Publish**.
+   release. Review it on GitHub and click **Publish**. Installed apps are offered
+   the update once it is published.
 
 ## Keyboard shortcuts
 

@@ -108,6 +108,9 @@ pre code { background: none; padding: 0; }
 .banner { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: #ffbc1f; color: #3d2c00; font-weight: 600; font-size: 13px; }
 .banner .btn-banner { background: #3d2c00; color: #fff; padding: 3px 10px; border-radius: 4px; }
 .banner-close { margin-left: auto; font-size: 18px; line-height: 1; }
+.update-banner { background: var(--accent); color: var(--accent-text); }
+.update-banner .btn-banner { background: #fff; color: #1c58d9; }
+.banner-link { color: inherit; font-size: 13px; text-decoration: underline; }
 .error-banner { background: var(--danger); color: #fff; }
 
 /* Team bar */

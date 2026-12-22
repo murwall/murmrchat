@@ -66,6 +66,12 @@ fn frontend_log(level: String, message: String) {
     eprintln!("[murmrchat:{level}] {msg}");
 }
 
+/// Restart into the version the updater just installed.
+#[tauri::command]
+fn restart_app(app: tauri::AppHandle) {
+    app.request_restart();
+}
+
 /// Opt out of App Nap. With the window closed to the Dock, macOS would otherwise throttle the app's
 /// timers and delay sync/notifications by minutes. The system can still sleep normally.
 #[cfg(target_os = "macos")]
@@ -201,7 +207,8 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![secret_get, secret_set, secret_delete, save_recovery_key, frontend_log, set_unread])
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![secret_get, secret_set, secret_delete, save_recovery_key, frontend_log, set_unread, restart_app])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {

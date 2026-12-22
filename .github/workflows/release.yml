@@ -19,19 +19,32 @@ jobs:
         include:
           - name: macOS (universal)
             platform: macos-latest
-            args: --target universal-apple-darwin
+            args: --target universal-apple-darwin --config src-tauri/tauri.release.conf.json
             rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
           - name: Linux (x86_64)
             platform: ubuntu-22.04
-            args: ""
+            args: --config src-tauri/tauri.release.conf.json
             rust_targets: ""
           - name: Windows (x86_64)
             platform: windows-latest
-            args: ""
+            args: --config src-tauri/tauri.release.conf.json
             rust_targets: ""
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      # Without these, installed apps could never verify (and so never install) this release.
+      - name: Check that update signing is set up
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if grep -q REPLACE_WITH_UPDATER_PUBLIC_KEY src-tauri/tauri.conf.json; then
+            echo "::error::Set plugins.updater.pubkey in src-tauri/tauri.conf.json (see README, Releasing)"; exit 1
+          fi
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::Add the TAURI_SIGNING_PRIVATE_KEY repository secret (see README, Releasing)"; exit 1
+          fi
 
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
@@ -60,6 +73,8 @@ jobs:
         uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: MurmrChat ${{ github.ref_name }}

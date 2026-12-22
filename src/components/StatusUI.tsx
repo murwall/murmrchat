@@ -13,6 +13,7 @@ import { Avatar } from "./Avatar";
 import { getNotificationPreviews, setNotificationPreviews } from "../matrix/notifications";
 import { EmojiPopover } from "./EmojiPopover";
 import { CloseIcon } from "./icons";
+import { checkForUpdateManually, updatesSupported } from "../util/updater";
 
 const LABEL: Record<Availability, string> = { online: "Online", away: "Away", dnd: "Do Not Disturb", offline: "Offline" };
 
@@ -179,6 +180,17 @@ export function MyStatusMenu({ onEncryption, onLogout }: { onEncryption: () => v
           >
             Encryption…
           </button>
+          {updatesSupported && (
+            <button
+              className="status-option"
+              onClick={() => {
+                setOpen(false);
+                void checkForUpdateManually();
+              }}
+            >
+              Check for updates…
+            </button>
+          )}
           <button
             className="status-option danger"
             onClick={() => {

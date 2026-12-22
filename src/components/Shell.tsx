@@ -20,6 +20,7 @@ import { SecurityBanner } from "./SecurityBanner";
 import { Sidebar } from "./Sidebar";
 import { TeamBar } from "./TeamBar";
 import { ThreadListPanel, ThreadPanel } from "./ThreadPanel";
+import { UpdateBanner } from "./UpdateBanner";
 import { BrokenPanel, ErrorBoundary } from "./ErrorBoundary";
 
 type RightPanel =
@@ -177,6 +178,7 @@ export function Shell({ onLogout }: { onLogout: () => void }) {
   return (
     <NavContext.Provider value={nav}>
       <div className="app">
+        <UpdateBanner />
         <SecurityBanner />
         <header className="global-header">
           <form
