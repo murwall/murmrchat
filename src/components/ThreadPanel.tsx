@@ -10,6 +10,7 @@ import { CloseIcon } from "./icons";
 import { Message } from "./Message";
 import { MessageList } from "./MessageList";
 import { BrokenMessage, ErrorBoundary } from "./ErrorBoundary";
+import { lastThreadEvent } from "../matrix/rooms";
 
 interface ThreadProps {
   room: Room;
@@ -30,11 +31,15 @@ export function ThreadPanel({ room, rootId, onClose }: ThreadProps) {
   }
 
   // Mark the thread as read while it's open.
-  const last = thread?.events.at(-1);
+  const last = thread && lastThreadEvent(thread);
   useEffect(() => {
-    if (last && last.getId()?.startsWith("$") && document.hasFocus()) {
-      client.sendReadReceipt(last).catch(() => {});
-    }
+    if (!last) return;
+    const markRead = () => {
+      if (document.hasFocus()) client.sendReadReceipt(last).catch(() => {});
+    };
+    markRead();
+    window.addEventListener("focus", markRead);
+    return () => window.removeEventListener("focus", markRead);
   }, [client, last]);
 
   const loadMore = useCallback(async () => {

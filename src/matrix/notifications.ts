@@ -4,7 +4,7 @@ import type { MatrixClient, MatrixEvent } from "matrix-js-sdk";
 import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
-import { dmRoomIds, followedThreads, joinedRooms, threadUnread, unreadInfo } from "./rooms";
+import { clearReadThreadCounts, dmRoomIds, followedThreads, joinedRooms, threadUnread, unreadInfo } from "./rooms";
 import { isMuted } from "./notifSettings";
 import { stripReplyFallback } from "../util/format";
 import { isDndActive } from "./status";
@@ -96,6 +96,8 @@ export function useNotifications(client: MatrixClient, currentRoomId: string | n
       client.off(ClientEvent.Event, onEvent);
     };
   }, [client]);
+
+  useEffect(() => clearReadThreadCounts(client), [client, tick]);
 
   // Dock badge, like Mattermost:
   //   red number = unread DM messages + mentions (incl. in threads), muted rooms excluded

@@ -1,7 +1,7 @@
-import { EventType, KnownMembership, NotificationCountType, RelationType } from "matrix-js-sdk";
+import { EventType, KnownMembership, NotificationCountType, RelationType, threadIdForReceipt } from "matrix-js-sdk";
 import { getCategories, type Category } from "./categories";
 import { isMuted } from "./notifSettings";
-import type { MatrixClient, Room, Thread } from "matrix-js-sdk";
+import type { MatrixClient, MatrixEvent, Room, Thread } from "matrix-js-sdk";
 
 /** "Home" = rooms that don't belong to any joined space. */
 export const HOME_TEAM = "home";
@@ -172,6 +172,34 @@ export function threadUnread(room: Room, thread: Thread) {
   };
 }
 
+/** The newest event a read receipt for this thread can point to (skips unsent and main-timeline events). */
+export function lastThreadEvent(thread: Thread): MatrixEvent | undefined {
+  return [...thread.events].reverse().find((e) => e.getId()?.startsWith("$") && threadIdForReceipt(e) === thread.id);
+}
+
+/**
+ * Zero the unread counts of threads whose newest message has been read.
+ *
+ * In encrypted rooms the SDK counts unread thread messages itself, and only resets the count when a
+ * later sync says the thread is read. If the server already has our receipt it sends nothing new, so
+ * a count that is wrong (e.g. messages decrypted at startup before the receipt could be matched)
+ * would otherwise stay forever.
+ */
+export function clearReadThreadCounts(client: MatrixClient): void {
+  const me = client.getSafeUserId();
+  for (const room of joinedRooms(client)) {
+    for (const thread of room.getThreads()) {
+      const { unread, mentions } = threadUnread(room, thread);
+      // Until the thread is loaded, its newest known message may not be the newest one.
+      if ((!unread && !mentions) || !thread.initialEventsFetched) continue;
+      const last = lastThreadEvent(thread);
+      if (!last || !room.hasUserReadEvent(me, last.getId()!)) continue;
+      room.setThreadUnreadNotificationCount(thread.id, NotificationCountType.Total, 0);
+      room.setThreadUnreadNotificationCount(thread.id, NotificationCountType.Highlight, 0);
+    }
+  }
+}
+
 /** Mark the channel and all of its threads as read. */
 export async function markRoomRead(client: MatrixClient, room: Room): Promise<void> {
   const receipts: Promise<unknown>[] = [];
@@ -179,7 +207,7 @@ export async function markRoomRead(client: MatrixClient, room: Room): Promise<vo
   if (last) receipts.push(client.sendReadReceipt(last));
   for (const thread of room.getThreads()) {
     if (room.getThreadUnreadNotificationCount(thread.id, NotificationCountType.Total) === 0) continue;
-    const lastInThread = [...thread.events].reverse().find((e) => e.getId()?.startsWith("$"));
+    const lastInThread = lastThreadEvent(thread);
     if (lastInThread) receipts.push(client.sendReadReceipt(lastInThread));
   }
   await Promise.allSettled(receipts);
