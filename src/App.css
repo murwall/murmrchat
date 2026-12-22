@@ -240,7 +240,11 @@ pre code { background: none; padding: 0; }
 .error-text { color: var(--danger); }
 
 /* Right panel (threads) */
-.right-panel { width: 400px; flex: none; display: flex; flex-direction: column; border-left: 1px solid var(--border); min-height: 0; background: var(--bg); }
+/* 300px and 624px are also in ResizeHandle.tsx. */
+.right-panel { width: var(--right-panel-width, 400px); min-width: 300px; max-width: max(300px, calc(100vw - 624px)); flex: none; display: flex; flex-direction: column; border-left: 1px solid var(--border); min-height: 0; background: var(--bg); }
+.resize-handle { flex: none; width: 9px; margin: 0 -5px 0 -4px; position: relative; z-index: 5; cursor: col-resize; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+.resize-handle::after { content: ""; position: absolute; inset: 0 3px; background: var(--accent); opacity: 0; transition: opacity 0.12s; }
+.resize-handle:hover::after, .resize-handle:focus-visible::after, .resize-handle.dragging::after { opacity: 1; }
 .panel-header { display: flex; align-items: center; justify-content: space-between; height: 56px; flex: none; padding: 0 12px 0 16px; border-bottom: 1px solid var(--border); }
 .panel-title { font-weight: 700; font-size: 16px; color: var(--text-strong); }
 .panel-subtitle { font-size: 12px; }

@@ -15,6 +15,7 @@ import { MembersPanel, PeopleDialog, ProfileCard } from "./People";
 import { QuickSwitcher } from "./QuickSwitcher";
 import { SearchView } from "./SearchView";
 import { shortcut } from "../util/platform";
+import { ResizeHandle } from "./ResizeHandle";
 import { SecurityBanner } from "./SecurityBanner";
 import { Sidebar } from "./Sidebar";
 import { TeamBar } from "./TeamBar";
@@ -285,6 +286,7 @@ export function Shell({ onLogout }: { onLogout: () => void }) {
               </aside>
             )}
           >
+          {right && (right.kind === "saved" || (room && view.kind === "channel")) && <ResizeHandle />}
           {room && view.kind === "channel" && right?.kind === "thread" && (
             <ThreadPanel key={right.rootId} room={room} rootId={right.rootId} onClose={() => setRight(null)} />
           )}
